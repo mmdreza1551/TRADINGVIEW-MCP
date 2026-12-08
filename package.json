@@ -60,5 +60,24 @@
   },
   "engines": {
     "node": ">=20"
+  },
+  "cloudflare": {
+    "bindings": {
+      "MCP_SECRET": {
+        "description": "A long random password you choose (e.g. 40 random letters and digits). Your connector URL becomes https://tradingview-mcp.<your-subdomain>.workers.dev/mcp/<MCP_SECRET>. Keep it private."
+      },
+      "TV_SESSIONID": {
+        "description": "The value of the `sessionid` cookie of tradingview.com: sign in at tradingview.com, open DevTools (F12) > Application > Cookies > https://www.tradingview.com. See the [README](https://github.com/adhabnr-ux/TRADINGVIEW-MCP#connect-your-tradingview-account)."
+      },
+      "TV_SESSIONID_SIGN": {
+        "description": "The value of the `sessionid_sign` cookie of tradingview.com, next to `sessionid`."
+      },
+      "MCP_READ_ONLY": {
+        "description": "`true` hides every tool that changes your TradingView account (alerts, watchlists, orders...). Leave `false` for full access."
+      },
+      "SESSIONS": {
+        "description": "Free KV namespace that keeps a session set at runtime with tv_set_session. Created automatically."
+      }
+    }
   }
 }

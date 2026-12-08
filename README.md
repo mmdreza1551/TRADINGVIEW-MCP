@@ -51,31 +51,40 @@ Public market data works without an account. Everything personal (alerts, watchl
 
 ## Deploy to Cloudflare (free, 24/7)
 
-You need a free [Cloudflare account](https://dash.cloudflare.com/sign-up) (no card) and Node.js 20+.
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/adhabnr-ux/TRADINGVIEW-MCP)
+
+**One click, from any browser, phone included.** No API token, no terminal, nothing installed.
+
+1. Get your two TradingView cookies first (see [Connect your TradingView account](#connect-your-tradingview-account)). It takes a minute.
+2. Click the button above.
+3. Sign in to Cloudflare, or create a free account (email only, no card).
+4. Sign in to GitHub when asked. Cloudflare copies this repo into your account, so it can redeploy when you push changes.
+5. Fill in the three secrets on the page:
+   - `MCP_SECRET`: any long random password you make up. It becomes part of your connector URL.
+   - `TV_SESSIONID` and `TV_SESSIONID_SIGN`: your two TradingView cookies. No cookies yet (on a phone, say)? Type `none` in both. Public market data works at once, and you can connect the account later.
+6. Click **Create and deploy**. Cloudflare builds the Worker and creates its free KV namespace. About a minute later it shows your URL: `https://tradingview-mcp.<your-subdomain>.workers.dev`.
+7. Check it: open `https://tradingview-mcp.<your-subdomain>.workers.dev/health`. It should show `"status":"ok"` and `"account":"configured"`.
+
+You can change a secret later in the Cloudflare dashboard: Workers & Pages → tradingview-mcp → Settings → Variables and Secrets. The change applies at once, with no redeploy.
+
+### Alternative: deploy from a terminal
+
+With Node.js 20+:
 
 ```bash
 git clone https://github.com/adhabnr-ux/TRADINGVIEW-MCP.git
 cd TRADINGVIEW-MCP
 npm install
-npx wrangler login                   # opens the browser once
+npx wrangler login                   # opens the browser once; no API token needed
 npm run deploy                       # prints https://tradingview-mcp.<you>.workers.dev
-```
-
-The first deploy also creates the free KV namespace that keeps a session set at runtime.
-
-Then set the secrets. Each command prompts for the value, so it never lands in your shell history:
-
-```bash
-npx wrangler secret put MCP_SECRET          # a long random string, e.g. from: openssl rand -hex 24
-npx wrangler secret put TV_SESSIONID        # see "Connect your TradingView account"
+npx wrangler secret put MCP_SECRET   # each command prompts for the value
+npx wrangler secret put TV_SESSIONID
 npx wrangler secret put TV_SESSIONID_SIGN
 ```
 
-Check it: `https://tradingview-mcp.<you>.workers.dev/health` shows `"status":"ok"` and `"account":"configured"`.
+### Alternative: deploy with GitHub Actions
 
-### Or deploy from GitHub, with no local setup
-
-The workflow in [.github/workflows/deploy.yml](.github/workflows/deploy.yml) deploys on every push to `main`, and can also be run by hand from the Actions tab.
+The workflow in [.github/workflows/deploy.yml](.github/workflows/deploy.yml) deploys on every push to `main`, and can also be run by hand from the Actions tab. It needs a Cloudflare API token:
 
 1. In Cloudflare, create an API token: My Profile → API Tokens → Create Token → template **"Edit Cloudflare Workers"**.
 2. In the GitHub repo, open Settings → Secrets and variables → Actions, and add:

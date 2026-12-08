@@ -180,3 +180,12 @@ describe('formatting and parsing helpers', () => {
     expect(describeError(new Error('boom'))).toBe('boom');
   });
 });
+
+describe('loadConfig', () => {
+  it('reads a Worker env object, trimming values and ignoring blanks and placeholders', async () => {
+    const { loadConfig } = await import('../src/config.js');
+    const config = loadConfig({ MCP_SECRET: ' s ', TV_SESSIONID: 'none', TV_SESSIONID_SIGN: '-', MCP_READ_ONLY: 'TRUE', TV_HTTP_TIMEOUT_MS: 'abc', TV_WS_SERVER: 'prodata', SESSIONS: {} });
+    expect(config).toMatchObject({ mcpSecret: 's', sessionId: undefined, sessionSign: undefined, readOnly: true, httpTimeoutMs: 20_000, wsServer: 'prodata' });
+    expect(loadConfig({ TV_SESSIONID: 'abc', TRADINGVIEW_SESSIONID_SIGN: 'def', MCP_READ_ONLY: 'false' })).toMatchObject({ sessionId: 'abc', sessionSign: 'def', readOnly: false });
+  });
+});

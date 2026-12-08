@@ -38,10 +38,15 @@ function processEnv(): ConfigSource {
   return (globalThis as { process?: { env?: ConfigSource } }).process?.env ?? {};
 }
 
+const PLACEHOLDER = /^(none|-|skip|null|undefined|n\/a)$/i;
+
 export function loadConfig(source: ConfigSource = processEnv()): Config {
   const env = (name: string): string | undefined => {
     const value = source[name];
-    return typeof value !== 'string' || value.trim() === '' ? undefined : value.trim();
+    if (typeof value !== 'string') return undefined;
+    const trimmed = value.trim();
+    // Deploy forms require a value for every secret: "none" (or "-") means "not set".
+    return trimmed === '' || PLACEHOLDER.test(trimmed) ? undefined : trimmed;
   };
   const intEnv = (name: string, fallback: number): number => {
     const value = Number(env(name));

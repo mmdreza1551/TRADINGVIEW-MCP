@@ -11,10 +11,6 @@ export interface Config {
   sessionId: string | undefined;
   /** TradingView `sessionid_sign` cookie. */
   sessionSign: string | undefined;
-  /** Optional username/email for automatic sign-in when no session cookie is set. */
-  username: string | undefined;
-  /** Optional password for automatic sign-in. */
-  password: string | undefined;
   /** Redis REST endpoint (Upstash) used by the Node server to persist a session set at runtime. */
   kvUrl: string | undefined;
   /** Redis REST token. */
@@ -56,14 +52,12 @@ export function loadConfig(source: ConfigSource = processEnv()): Config {
     mcpSecret: env('MCP_SECRET'),
     sessionId: env('TV_SESSIONID') ?? env('TRADINGVIEW_SESSIONID'),
     sessionSign: env('TV_SESSIONID_SIGN') ?? env('TRADINGVIEW_SESSIONID_SIGN'),
-    username: env('TV_USERNAME'),
-    password: env('TV_PASSWORD'),
     kvUrl: env('KV_REST_API_URL') ?? env('UPSTASH_REDIS_REST_URL'),
     kvToken: env('KV_REST_API_TOKEN') ?? env('UPSTASH_REDIS_REST_TOKEN'),
     maxOutputChars: intEnv('MCP_MAX_OUTPUT_CHARS', 120_000),
     httpTimeoutMs: intEnv('TV_HTTP_TIMEOUT_MS', 20_000),
     wsTimeoutMs: intEnv('TV_WS_TIMEOUT_MS', 45_000),
     readOnly: /^(1|true|yes)$/i.test(env('MCP_READ_ONLY') ?? ''),
-    wsServer: env('TV_WS_SERVER'),
+    wsServer: ['data', 'prodata', 'widgetdata'].includes(env('TV_WS_SERVER') ?? '') ? env('TV_WS_SERVER') : undefined,
   };
 }

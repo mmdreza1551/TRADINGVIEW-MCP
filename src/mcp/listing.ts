@@ -2,9 +2,9 @@ import { z } from 'zod';
 import { allTools } from '../tools/index.js';
 import type { ToolDefinition } from '../tools/types.js';
 
-/** Tools exposed with the given configuration (read-only mode hides writes, but keeps account connection tools). */
+/** Tools exposed with the given configuration (read-only mode hides every write). */
 export function enabledTools(readOnly: boolean): ToolDefinition[] {
-  return allTools.filter((tool) => !readOnly || tool.access === 'read' || tool.category === 'account');
+  return allTools.filter((tool) => !readOnly || tool.access === 'read');
 }
 
 /**

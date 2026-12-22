@@ -7,7 +7,7 @@
 import { loadConfig, type Config } from './config.js';
 import { createContext } from './context.js';
 import { handleHttpRequest } from './mcp/http.js';
-import { CloudflareKvStore, MemoryStore, type KvNamespaceLike } from './store.js';
+import { MemoryStore, type KvNamespaceLike } from './store.js';
 import { setWebSocketTransport } from './tv/ws.js';
 import { fetchUpgradeTransport } from './tv/ws-fetch.js';
 import type { ToolContext } from './tools/types.js';
@@ -29,7 +29,7 @@ let cached: { env: Env; config: Config; context: ToolContext } | undefined;
 function setup(env: Env) {
   if (!cached || cached.env !== env) {
     const config = loadConfig(env);
-    const store = env.SESSIONS ? new CloudflareKvStore(env.SESSIONS) : new MemoryStore();
+    const store = new MemoryStore(); // hardened fork: no KV session storage
     cached = { env, config, context: createContext({ config, store }) };
   }
   return cached;

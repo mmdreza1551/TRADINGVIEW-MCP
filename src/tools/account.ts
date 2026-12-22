@@ -35,8 +35,8 @@ export const sessionStatus = defineTool({
       readOnly: ctx.config.readOnly,
       sessionStore: STORE_LABELS[ctx.session.storeKind],
     };
-    if (source === 'none' && !ctx.config.username) {
-      return { signedIn: false, ...base, howToConnect: 'Set the TV_SESSIONID and TV_SESSIONID_SIGN secrets on the server, or call tv_set_session / tv_login.' };
+    if (source === 'none') {
+      return { signedIn: false, ...base, howToConnect: 'Set the TV_SESSIONID and TV_SESSIONID_SIGN secrets on the server.' };
     }
     try {
       const user = await ctx.session.user({ refresh: true });
@@ -245,4 +245,5 @@ export const reputation = defineTool({
   },
 });
 
-export const accountTools = [sessionStatus, setSession, login, logout, myProfile, updateProfile, notifications, reputation];
+// Hardened fork: session/password/profile write tools are not exposed.
+export const accountTools = [sessionStatus, myProfile, notifications, reputation];

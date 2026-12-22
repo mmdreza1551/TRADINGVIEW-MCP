@@ -40,19 +40,19 @@
   },
   "homepage": "https://github.com/adhabnr-ux/TRADINGVIEW-MCP#readme",
   "dependencies": {
-    "@mathieuc/tradingview": "^4.1.3",
-    "https-proxy-agent": "^7.0.6",
-    "ws": "^8.23.1",
-    "zod": "^4.6.7"
+    "@mathieuc/tradingview": "4.1.3",
+    "https-proxy-agent": "7.0.6",
+    "ws": "8.23.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.2",
-    "@types/node": "^22.20.7",
-    "@types/ws": "^8.18.2",
-    "tsx": "^4.23.15",
-    "typescript": "~5.9",
-    "vitest": "^5.1.2",
-    "wrangler": "^4.171.1"
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@types/node": "22.20.7",
+    "@types/ws": "8.18.2",
+    "tsx": "4.23.15",
+    "typescript": "5.9",
+    "vitest": "5.1.2",
+    "wrangler": "4.171.1"
   },
   "type": "module",
   "bin": {
@@ -74,9 +74,6 @@
       },
       "MCP_READ_ONLY": {
         "description": "`true` hides every tool that changes your TradingView account (alerts, watchlists, orders...). Leave `false` for full access."
-      },
-      "SESSIONS": {
-        "description": "Free KV namespace that keeps a session set at runtime with tv_set_session. Created automatically."
       }
     }
   }

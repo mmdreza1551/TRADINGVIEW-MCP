@@ -15,7 +15,6 @@ import { handlePayload, parseError, PROTOCOL_VERSIONS, SERVER_NAME, SERVER_VERSI
 export const REPO_URL = 'https://github.com/adhabnr-ux/TRADINGVIEW-MCP';
 
 const CORS_HEADERS: Record<string, string> = {
-  'access-control-allow-origin': '*',
   'access-control-allow-headers': 'authorization, content-type, accept, mcp-session-id, mcp-protocol-version, last-event-id',
   'access-control-allow-methods': 'GET, POST, DELETE, OPTIONS',
   'access-control-expose-headers': 'mcp-session-id',
@@ -57,7 +56,7 @@ export function presentedSecret(request: Request, url: URL): string | undefined 
   }
   const auth = request.headers.get('authorization');
   if (auth?.toLowerCase().startsWith('bearer ')) return auth.slice(7).trim();
-  return url.searchParams.get('key') ?? undefined;
+  return undefined; // ?key= removed: secrets in query strings end up in logs
 }
 
 export interface HandlerOptions {
@@ -77,18 +76,7 @@ export async function handleHttpRequest(request: Request, options: HandlerOption
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS_HEADERS });
 
   if (path === '/' || path === '/health') {
-    return json(200, {
-      name: SERVER_NAME,
-      version: SERVER_VERSION,
-      status: 'ok',
-      platform: options.platform,
-      tools: allTools.length,
-      mcpEndpoint: config.mcpSecret ? '/mcp/<MCP_SECRET>' : '/mcp',
-      protected: Boolean(config.mcpSecret),
-      account: config.sessionId ? 'configured' : config.username ? 'auto-login configured' : 'not configured (public data only)',
-      readOnly: config.readOnly,
-      docs: `${REPO_URL}#readme`,
-    });
+    return json(200, { name: SERVER_NAME, version: SERVER_VERSION, status: 'ok' });
   }
   if (path === '/robots.txt') {
     return new Response('User-agent: *\nDisallow: /\n', { headers: { 'content-type': 'text/plain' } });
@@ -97,11 +85,13 @@ export async function handleHttpRequest(request: Request, options: HandlerOption
     return json(404, { error: 'Not found. The MCP endpoint is /mcp' });
   }
 
-  if (config.mcpSecret) {
-    const secret = presentedSecret(request, url);
-    if (!secret || !constantTimeEqual(secret, config.mcpSecret)) {
-      return rpcFailure(401, -32001, 'Unauthorized: use the connector URL that includes your MCP_SECRET (/mcp/<secret>).');
-    }
+  // Fail closed: a missing or short MCP_SECRET must never expose the account.
+  if (!config.mcpSecret || config.mcpSecret.length < 32) {
+    return rpcFailure(503, -32001, 'Server not configured: set a MCP_SECRET of at least 32 characters.');
+  }
+  const secret = presentedSecret(request, url);
+  if (!secret || !constantTimeEqual(secret, config.mcpSecret)) {
+    return rpcFailure(401, -32001, 'Unauthorized: use the connector URL that includes your MCP_SECRET (/mcp/<secret>).');
   }
 
   if (request.method !== 'POST') {
@@ -116,7 +106,9 @@ export async function handleHttpRequest(request: Request, options: HandlerOption
 
   let payload: unknown;
   try {
-    payload = JSON.parse(await request.text());
+    const text = await request.text();
+    if (text.length > 1_000_000) return rpcFailure(413, -32600, 'Request body too large.');
+    payload = JSON.parse(text);
   } catch {
     return json(400, parseError());
   }

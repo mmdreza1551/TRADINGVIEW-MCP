@@ -23,6 +23,8 @@ export interface Config {
   wsTimeoutMs: number;
   /** When true, tools that change account data are not registered. */
   readOnly: boolean;
+  /** Hardened fork: when set (MCP_ALLOWED_TOOLS, comma list), only these tools run. */
+  allowedTools: Set<string> | undefined;
   /** Websocket data server: "data" (default) or "prodata" for paid plans. */
   wsServer: string | undefined;
 }
@@ -58,6 +60,9 @@ export function loadConfig(source: ConfigSource = processEnv()): Config {
     httpTimeoutMs: intEnv('TV_HTTP_TIMEOUT_MS', 20_000),
     wsTimeoutMs: intEnv('TV_WS_TIMEOUT_MS', 45_000),
     readOnly: /^(1|true|yes)$/i.test(env('MCP_READ_ONLY') ?? ''),
+    allowedTools: env('MCP_ALLOWED_TOOLS')
+      ? new Set(env('MCP_ALLOWED_TOOLS')!.split(',').map((t) => t.trim()).filter(Boolean))
+      : undefined,
     wsServer: ['data', 'prodata', 'widgetdata'].includes(env('TV_WS_SERVER') ?? '') ? env('TV_WS_SERVER') : undefined,
   };
 }

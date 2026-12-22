@@ -121,13 +121,20 @@ export async function handleMessage(message: JsonRpcMessage, ctx: ToolContext): 
     }
     case 'ping':
       return rpcResult(id, {});
-    case 'tools/list':
+    case 'tools/list': {
       // Pre-serialized at build time: no per-request schema work.
-      return `{"jsonrpc":"2.0","id":${JSON.stringify(id)},"result":{"tools":${ctx.config.readOnly ? TOOL_LIST_READ_ONLY_JSON : TOOL_LIST_JSON}}}`;
+      const list = ctx.config.readOnly ? TOOL_LIST_READ_ONLY_JSON : TOOL_LIST_JSON;
+      if (!ctx.config.allowedTools) {
+        return `{"jsonrpc":"2.0","id":${JSON.stringify(id)},"result":{"tools":${list}}}`;
+      }
+      const tools = (JSON.parse(list) as Array<{ name: string }>).filter((t) => ctx.config.allowedTools!.has(t.name));
+      return rpcResult(id, { tools });
+    }
     case 'tools/call': {
       const name = params.name;
       const tool = typeof name === 'string' ? toolsByName.get(name) : undefined;
-      if (!tool || (ctx.config.readOnly && !enabledTools(true).includes(tool))) {
+      if (!tool || (ctx.config.allowedTools && !ctx.config.allowedTools.has(tool.name))
+        || (ctx.config.readOnly && !enabledTools(true).includes(tool))) {
         return rpcError(id, RPC_ERRORS.invalidParams, `Unknown tool: ${String(name)}`);
       }
       return rpcResult(id, await runTool(tool, params.arguments, ctx));

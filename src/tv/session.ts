@@ -77,35 +77,15 @@ export class SessionManager {
   ) {}
 
   async credentials(): Promise<Credentials | null> {
-    try {
-      const raw = await this.store.get(STORE_KEY);
-      if (raw) {
-        const saved = JSON.parse(raw) as StoredSession;
-        if (saved.sessionid) return { sessionid: saved.sessionid, sessionidSign: saved.sessionidSign };
-      }
-    } catch {
-      // A broken store must not prevent the env session from working.
-    }
+    // Hardened fork: env secrets only. No runtime/KV session, no password login.
     if (this.config.sessionId) {
       return { sessionid: this.config.sessionId, sessionidSign: this.config.sessionSign };
-    }
-    if (this.config.username && this.config.password && !this.#autoLoginTried) {
-      this.#autoLoginTried = true;
-      try {
-        const result = await this.login(this.config.username, this.config.password);
-        return result.credentials;
-      } catch {
-        return null;
-      }
     }
     return null;
   }
 
   async source(): Promise<'runtime' | 'environment' | 'none'> {
-    const raw = await this.store.get(STORE_KEY).catch(() => null);
-    if (raw) return 'runtime';
-    if (this.config.sessionId) return 'environment';
-    return 'none';
+    return this.config.sessionId ? 'environment' : 'none';
   }
 
   async requireCredentials(): Promise<Credentials> {

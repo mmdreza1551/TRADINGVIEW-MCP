@@ -119,6 +119,10 @@ export class HttpClient {
 
   async request<T = any>(url: string, init: RequestInit = {}): Promise<Response<T>> {
     const target = buildUrl(url, init.query);
+    // Cookies must only ever go to TradingView itself.
+    if (target.protocol !== 'https:' || !(target.hostname === 'tradingview.com' || target.hostname.endsWith('.tradingview.com'))) {
+      throw new TvError('INVALID_ARGUMENT', `Refusing non-TradingView URL: ${target.host}`);
+    }
     let body: globalThis.RequestInit['body'];
     const headers: Record<string, string> = {
       'user-agent': USER_AGENT,
@@ -175,7 +179,7 @@ export class HttpClient {
         method,
         headers,
         body,
-        redirect: init.redirect ?? 'follow',
+        redirect: init.redirect ?? (init.credentials ? 'manual' : 'follow'),
         signal: AbortSignal.timeout(timeoutMs),
       });
       text = await response.text();

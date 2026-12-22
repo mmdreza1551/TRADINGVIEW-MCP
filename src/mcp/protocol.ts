@@ -31,7 +31,7 @@ Start with tv_session_status to see whether an account is connected; public mark
 Market data: tv_get_quotes, tv_get_candles, tv_get_symbol_info, tv_get_technical_ratings, tv_get_fundamentals.
 Screeners: tv_screener_scan (any market, any of ~3,800 fields from tv_screener_fields), tv_market_movers, calendars, tv_pine_screener.
 Indicators & Pine: tv_get_indicator_values, tv_run_strategy_backtest, tv_pine_run (run any Pine source), tv_pine_compile, saved scripts.
-Account: alerts (tv_alert_*), watchlists (tv_watchlist_*), chart layouts (tv_chart_*), portfolios, paper trading, ideas/minds, follows, chats.
+Account: alerts (tv_alert_*), watchlists (tv_watchlist_*), chart layouts (tv_chart_*).
 
 Tools that change the account are marked non-read-only; tools that delete need confirm: true. Ask the user before deleting.`;
 
@@ -74,7 +74,7 @@ export async function runTool(tool: ToolDefinition, rawArgs: unknown, ctx: ToolC
     return toErrorResult(`INVALID_ARGUMENT: ${issues}`);
   }
   try {
-    if (ctx.config.readOnly && tool.access !== 'read' && tool.category !== 'account') {
+    if (ctx.config.readOnly && tool.access !== 'read') {
       throw new TvError('READ_ONLY', 'The server runs in read-only mode (MCP_READ_ONLY).');
     }
     const result = await tool.run(parsed.data as never, ctx);
@@ -148,7 +148,7 @@ export async function handleMessage(message: JsonRpcMessage, ctx: ToolContext): 
 /** Handles a JSON-RPC payload (one message or a batch). Returns the response body, or undefined when nothing is to be returned. */
 export async function handlePayload(payload: unknown, ctx: ToolContext): Promise<string | undefined> {
   if (Array.isArray(payload)) {
-    if (!payload.length) return rpcError(null, RPC_ERRORS.invalidRequest, 'Invalid Request: empty batch');
+    if (!payload.length || payload.length > 10) return rpcError(null, RPC_ERRORS.invalidRequest, 'Invalid Request: batch must have 1-10 messages');
     const responses = (await Promise.all(payload.map((m) => handleMessage(m, ctx)))).filter((r): r is string => r !== undefined);
     return responses.length ? `[${responses.join(',')}]` : undefined;
   }

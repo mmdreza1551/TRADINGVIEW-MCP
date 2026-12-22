@@ -13,14 +13,10 @@ preview_urls = false
 "ws" = "./src/worker-stubs/ws.ts"
 "https-proxy-agent" = "./src/worker-stubs/https-proxy-agent.ts"
 
-# Stores a session set at runtime with tv_set_session / tv_login. Wrangler
-# creates the namespace on the first deploy (no id needed).
-[[kv_namespaces]]
-binding = "SESSIONS"
-
+# Hardened fork: no KV namespace; session cookies live only in Worker secrets.
 [vars]
 # Set to "true" to hide every tool that changes the TradingView account.
-MCP_READ_ONLY = "false"
+MCP_READ_ONLY = "true"
 
 # Secrets (never in this file): `npx wrangler secret put <NAME>`
 #   MCP_SECRET          required: the connector URL is https://<worker>/mcp/<MCP_SECRET>
@@ -28,4 +24,4 @@ MCP_READ_ONLY = "false"
 #   TV_SESSIONID_SIGN   your tradingview.com "sessionid_sign" cookie
 
 [observability]
-enabled = true
+enabled = false

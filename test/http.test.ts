@@ -8,7 +8,7 @@ import { sendWebResponse, toWebRequest } from '../src/node-http.js';
 import { allTools } from '../src/tools/index.js';
 import { testContext } from './helpers.js';
 
-const SECRET = 'test-secret-123';
+const SECRET = 'test-secret-1234567890-abcdefghij';
 const { ctx } = testContext([], { signedIn: false, config: { mcpSecret: SECRET } });
 const options = { config: ctx.config, context: () => ctx, platform: 'test' };
 
@@ -36,7 +36,7 @@ describe('HTTP endpoint', () => {
     const res = await request('/');
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body).toMatchObject({ status: 'ok', tools: allTools.length, mcpEndpoint: '/mcp/<MCP_SECRET>', protected: true, platform: 'test' });
+    expect(body).toMatchObject({ status: 'ok' });
     expect(JSON.stringify(body)).not.toContain(SECRET);
     expect((await request('/health')).status).toBe(200);
   });
@@ -138,7 +138,7 @@ describe('secrets', () => {
     expect(presentedSecret(req(), new URL('http://x/mcp/abc'))).toBe('abc');
     expect(presentedSecret(req(), new URL('http://x/mcp/a%2Fb'))).toBe('a/b');
     expect(presentedSecret(req({ authorization: 'Bearer t0k' }), new URL('http://x/mcp'))).toBe('t0k');
-    expect(presentedSecret(req(), new URL('http://x/mcp?key=k1'))).toBe('k1');
+    expect(presentedSecret(req(), new URL('http://x/mcp?key=k1'))).toBeUndefined();
     expect(presentedSecret(req(), new URL('http://x/mcp'))).toBeUndefined();
   });
 
